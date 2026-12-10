@@ -24,6 +24,9 @@ abstract final class MihrabTokens {
   static const radiusLg = 28.0;
 
   static const letterTitle = 3.0;
+
+  /// Bundled naskh typeface for Arabic (see pubspec.yaml).
+  static const arabicFont = 'Amiri';
   static const letterLabel = 1.2;
 }
 
@@ -51,6 +54,9 @@ abstract final class MihrabTheme {
       // Scaffolds are transparent: every route paints IslamicBackground
       // (scaffold colour + girih lattice) through pageTransitionsTheme.
       scaffoldBackgroundColor: MihrabTokens.transparent,
+      // Latin/Cyrillic keep the platform font; Arabic glyphs, which it
+      // lacks, render in the bundled Amiri naskh typeface.
+      fontFamilyFallback: const [MihrabTokens.arabicFont],
       dividerColor: scheme.outline.withValues(alpha: 0.35),
     );
 

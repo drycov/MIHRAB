@@ -33,3 +33,11 @@ dev_dependencies:
   flutter_lints: ^5.0.0
 flutter:
   uses-material-design: true
+  fonts:
+    # Naskh typeface for Arabic (Quran, dua, prayer names). SIL OFL 1.1,
+    # see assets/fonts/amiri/OFL.txt. Used as fallback for Arabic glyphs.
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/amiri/Amiri-Regular.ttf
+        - asset: assets/fonts/amiri/Amiri-Bold.ttf
+          weight: 700
