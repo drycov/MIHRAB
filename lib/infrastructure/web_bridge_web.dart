@@ -66,10 +66,10 @@ class WebBridgeImpl {
       final result = _api.callMethod('scheduleReminders'.toJS, json.toJS);
       if (result is JSPromise) {
         final value = await result.toDart;
-        if (value is num) return value.toInt();
+        if (value is num) return (value as num).toInt();
         return int.tryParse(value?.toString() ?? '') ?? 0;
       }
-      if (result is num) return result.toInt();
+      if (result is num) return (result as num).toInt();
       return int.tryParse(result?.toString() ?? '') ?? 0;
     } catch (_) {
       return 0;
