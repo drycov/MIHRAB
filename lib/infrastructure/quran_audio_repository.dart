@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../domain/quran_audio.dart';
 import 'quran_disk.dart';
@@ -41,6 +42,21 @@ class QuranAudioRepository {
       verse: verse,
       reciter: reciter,
     );
+  }
+
+  /// Routes browser playback through the same-origin Vercel function.
+  /// Native platforms continue to use the upstream CDN directly.
+  Uri playbackUri(Uri upstream) {
+    if (!kIsWeb) return upstream;
+    if (upstream.scheme != 'https' ||
+        upstream.host != 'cdn.islamic.network' ||
+        upstream.pathSegments.length != 5 ||
+        upstream.pathSegments[0] != 'quran' ||
+        upstream.pathSegments[1] != 'audio') {
+      throw const FormatException('Untrusted audio source');
+    }
+    final path = upstream.pathSegments.skip(2).join('/');
+    return Uri.base.resolve('/api/audio/$path');
   }
 
   String key(int surah, int verse, QuranReciter reciter) =>
