@@ -29,7 +29,8 @@ module.exports = async function handler(req, res) {
     parts.length !== 3 ||
     !BITRATES.has(parts[0]) ||
     !RECITERS.has(parts[1]) ||
-    !/^(?:[1-9]\d{0,3}|[1-5]\d{3}|6[0-1]\d{2}|62[0-2]\d|623[0-6])\.mp3$/.test(parts[2])
+    !/^[1-9]\d{0,3}\.mp3$/.test(parts[2]) ||
+    Number(parts[2].slice(0, -4)) > 6236
   ) {
     res.statusCode = 400;
     return res.end('Invalid audio path');
