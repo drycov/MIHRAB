@@ -45,9 +45,52 @@
       display: block;
       overscroll-behavior: none;
     }
+    /* Splash shown while Flutter downloads and starts; removed on first frame. */
+    #mihrab-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      background-color: #071F1B;
+      transition: opacity 240ms ease-out;
+    }
+    #mihrab-splash.hidden { opacity: 0; pointer-events: none; }
+    #mihrab-splash img {
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+    }
+    #mihrab-splash .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(212, 176, 106, 0.25);
+      border-top-color: #D4B06A;
+      border-radius: 50%;
+      animation: mihrab-spin 900ms linear infinite;
+    }
+    @keyframes mihrab-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      #mihrab-splash .spinner { animation-duration: 2400ms; }
+    }
   </style>
 </head>
 <body>
+  <div id="mihrab-splash" role="progressbar" aria-label="MIHRAB">
+    <img src="icons/Icon-192.png" alt="" width="112" height="112">
+    <div class="spinner"></div>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', () => {
+      const splash = document.getElementById('mihrab-splash');
+      if (!splash) return;
+      splash.classList.add('hidden');
+      setTimeout(() => splash.remove(), 300);
+    }, { once: true });
+  </script>
   <script src="pwa.js" defer></script>
   <script src="push-client.js" defer></script>
   <script src="flutter_bootstrap.js" async></script>

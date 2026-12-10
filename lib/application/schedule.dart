@@ -6,16 +6,26 @@ import '../infrastructure/schedule_repository.dart';
 import 'clock.dart';
 import 'settings.dart';
 
-typedef DayKey = ({int city, bool hanafi, int year, int month, int day});
+typedef DayKey = ({City city, bool hanafi, int year, int month, int day});
+
+/// Bumped whenever cached timetables or the preferred source change, so
+/// every schedule consumer recomputes.
+final scheduleRevisionProvider = StateProvider<int>((ref) => 0);
+final localScheduleRepositoryProvider = Provider<LocalScheduleRepository>((
+  ref,
+) {
+  ref.watch(scheduleRevisionProvider);
+  return LocalScheduleRepository(ref.watch(preferencesProvider));
+});
 final scheduleRepositoryProvider = Provider<ScheduleRepository>(
-  (ref) => LocalScheduleRepository(ref.watch(preferencesProvider)),
+  (ref) => ref.watch(localScheduleRepositoryProvider),
 );
 final dailyScheduleProvider = Provider.autoDispose
     .family<DailySchedule, DayKey>(
       (ref, key) => ref
           .watch(scheduleRepositoryProvider)
           .getDay(
-            City.all[key.city],
+            key.city,
             DateTime(key.year, key.month, key.day),
             hanafi: key.hanafi,
           ),
@@ -31,7 +41,7 @@ final localDayProvider = Provider.autoDispose<DayKey>((ref) {
     tz.getLocation(s.city.zone),
   );
   return (
-    city: s.cityIndex,
+    city: s.city,
     hanafi: s.hanafi,
     year: now.year,
     month: now.month,

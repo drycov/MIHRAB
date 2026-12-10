@@ -40,7 +40,7 @@ jobs:
 
       - name: Build web
         run: |
-          flutter build web --release --no-pub --base-href "/MIHRAB/"
+          flutter build web --release --no-pub --no-web-resources-cdn --base-href "/MIHRAB/"
           python3 tool/build_pwa.py build/web
 
       - name: Upload Pages artifact

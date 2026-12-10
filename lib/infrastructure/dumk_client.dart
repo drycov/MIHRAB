@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../domain/prayer_schedule.dart';
 
 class DumkClient {
   DumkClient(this.client);
@@ -7,6 +8,69 @@ class DumkClient {
   static const host = 'api.muftyat.kz';
 
   Future<Object?> fetchCities() => _get(Uri.https(host, '/cities/'));
+
+  /// Settlements whose title (Kazakh or Russian name) matches [query].
+  ///
+  /// Titles are Kazakh and only some have a Russian alias, so a Russian
+  /// spelling such as «Талдыкорган» (title «Талдықорған») finds nothing.
+  /// In that case the first five letters are tried, where both spellings
+  /// usually still agree.
+  Future<List<City>> searchCities(String query) async {
+    final q = query.trim();
+    if (q.length < 2) return const [];
+    final cities = await _search(q);
+    if (cities.isNotEmpty || q.length < 6) return cities;
+    return _search(q.substring(0, 5));
+  }
+
+  Future<List<City>> _search(String q) async => _cities(
+    await _get(Uri.https(host, '/cities/', {'search': q, 'page_size': '30'})),
+  );
+
+  /// Settlements nearest to the given point, closest first. Coordinates are
+  /// rounded to 0.01° (about 1 km) before they leave the device.
+  Future<List<City>> nearestCities(double latitude, double longitude) async {
+    if (!latitude.isFinite ||
+        !longitude.isFinite ||
+        latitude.abs() > 90 ||
+        longitude.abs() > 180) {
+      throw ArgumentError('Invalid coordinates');
+    }
+    return _cities(
+      await _get(
+        Uri.https(host, '/cities/', {
+          'lat': latitude.toStringAsFixed(2),
+          'lng': longitude.toStringAsFixed(2),
+          'page_size': '10',
+        }),
+      ),
+    );
+  }
+
+  static List<City> _cities(Object? json) {
+    if (json is! Map || json['results'] is! List) {
+      throw const FormatException('DUMK: invalid city list');
+    }
+    final cities = <City>[];
+    for (final item in json['results'] as List) {
+      if (item is! Map<String, dynamic>) continue;
+      try {
+        cities.add(City.fromDumk(item));
+      } on FormatException {
+        // Skip malformed directory entries.
+      }
+    }
+    return cities;
+  }
+
+  /// Official timetable for [city], requested with its exact DUMK coordinates.
+  Future<Object?> fetchCityYear(City city, int year) {
+    if (!city.hasDumk) {
+      throw ArgumentError('${city.name} has no DUMK coordinates');
+    }
+    return fetchYear(year, city.dumkLatitude!, city.dumkLongitude!);
+  }
+
   Future<Object?> fetchYear(int year, String latitude, String longitude) {
     final lat = double.tryParse(latitude), lon = double.tryParse(longitude);
     if (year < 1900 ||

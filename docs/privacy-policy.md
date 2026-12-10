@@ -8,7 +8,7 @@ MIHRAB не требует регистрации. Настройки, выбр�
 
 ## Геолокация
 
-При выборе GPS приложение запрашивает координаты для расчёта направления Киблы на устройстве. Можно использовать выбранный город без GPS. В просмотренной реализации Киблы координаты GPS не отправляются в API. При загрузке расписания ДУМК запрос может содержать координаты и год.
+При выборе GPS приложение запрашивает координаты для расчёта направления Киблы на устройстве. Можно использовать выбранный город без GPS. В просмотренной реализации Киблы координаты GPS не отправляются в API. При загрузке расписания ДУМК запрос может содержать координаты выбранного населённого пункта и год. Если вы выбираете населённый пункт кнопкой «Определить по GPS», координаты устройства округляются примерно до 1 км и отправляются в api.muftyat.kz, чтобы найти ближайший населённый пункт; поиск по названию передаёт введённый текст.
 
 ## Сеть и внешние сервисы
 
@@ -34,7 +34,7 @@ MIHRAB does not require an account. Settings, selected city, bookmarks, tasbih h
 
 ## Location
 
-GPS is requested when you choose GPS-based Qibla. The inspected Qibla implementation calculates direction on the device and does not send GPS coordinates to an API. You can use a selected city instead. DUMK timetable requests may include coordinates and a year.
+GPS is requested when you choose GPS-based Qibla. The inspected Qibla implementation calculates direction on the device and does not send GPS coordinates to an API. You can use a selected city instead. DUMK timetable requests may include the selected settlement's coordinates and a year. If you choose a settlement with «Detect by GPS», device coordinates rounded to about 1 km are sent to api.muftyat.kz to find the nearest settlement; name search sends the typed text.
 
 ## Network services
 

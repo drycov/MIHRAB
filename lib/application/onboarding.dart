@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../infrastructure/city_preferences.dart';
 import 'settings.dart';
 
 final onboardingProvider = NotifierProvider<OnboardingController, bool>(
@@ -11,7 +12,7 @@ class OnboardingController extends Notifier<bool> {
   bool build() {
     final prefs = ref.watch(preferencesProvider);
     return prefs.getBool(key) ??
-        (prefs.containsKey('city') ||
+        (CityPreferences.hasSelection(prefs) ||
             prefs.containsKey('reminder_config_v1') ||
             prefs.containsKey('reminder_prayers'));
   }

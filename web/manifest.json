@@ -3,6 +3,10 @@
   "short_name": "MIHRAB",
   "start_url": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "background_color": "#071F1B",
   "theme_color": "#0E342B",
   "description": "MIHRAB — время намазов, Кибла, Коран, Хиджра и Рамадан",
@@ -38,5 +42,11 @@
   "categories": [
     "lifestyle",
     "utilities"
-  ]
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  }
 }

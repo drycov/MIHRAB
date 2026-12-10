@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:mihrab/app/app.dart';
 import 'package:mihrab/application/settings.dart';
+import 'package:mihrab/domain/prayer_schedule.dart';
+import 'package:mihrab/infrastructure/city_preferences.dart';
 
 void main() {
   setUpAll(tz.initializeTimeZones);
@@ -27,21 +29,22 @@ void main() {
     await tester.tap(find.text('Настройки'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    final city = find.byType(DropdownButton<int>);
+    final city = find.text('Город');
     expect(city, findsOneWidget);
     await tester.ensureVisible(city);
     await tester.tap(city);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    // City picker: built-in cities are listed without network.
+    expect(find.text('ОСНОВНЫЕ ГОРОДА'), findsOneWidget);
     await tester.tap(find.text('Алматы').last);
     await tester.pumpAndSettle();
+    expect(CityPreferences.read(preferences), City.all[1]);
     expect(preferences.getInt('city'), 1);
     final reminders = find.text('Уведомления');
-    await tester.scrollUntilVisible(
-      reminders,
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
+    // Scroll the tile to the top so the bottom navigation cannot cover it.
+    await tester.ensureVisible(reminders);
+    await tester.pumpAndSettle();
     await tester.tap(reminders);
     await tester.pumpAndSettle();
     final lead = find.byType(DropdownButton<int>);

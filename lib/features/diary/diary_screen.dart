@@ -3,6 +3,7 @@ import '../../l10n/mihrab_strings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../application/prayer_diary.dart';
+import '../../application/qada.dart';
 import '../../application/widget_sync.dart';
 import '../../application/schedule.dart';
 import '../../domain/prayer_diary.dart';
@@ -11,6 +12,11 @@ import '../../shared/format.dart';
 import '../../app/theme.dart';
 import '../../shared/islamic_ornaments.dart';
 import 'statistics_screen.dart';
+import 'qada_screen.dart';
+
+void openQada(BuildContext context) => Navigator.of(
+  context,
+).push(MaterialPageRoute<void>(builder: (_) => const QadaScreen()));
 
 class DiaryScreen extends ConsumerStatefulWidget {
   const DiaryScreen({super.key, this.initialDate});
@@ -37,6 +43,8 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
       if (mounted) {
         ref.invalidate(diaryDayProvider(date));
         ref.invalidate(prayerStatisticsProvider);
+        // Diary misses are part of the qada debt.
+        ref.invalidate(qadaProvider);
         await ref.read(widgetSyncProvider).refresh();
       }
     } catch (_) {
@@ -67,8 +75,19 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
     if (!supported) {
       return Scaffold(
         appBar: AppBar(title: Text(context.tr('Дневник намазов'))),
-        body: const Center(
-          child: Text('Локальный дневник недоступен на этой платформе'),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Локальный дневник недоступен на этой платформе'),
+              const SizedBox(height: 12),
+              FilledButton.tonalIcon(
+                icon: const Icon(Icons.history_edu),
+                label: Text(context.tr('Восполнение намазов')),
+                onPressed: () => openQada(context),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -79,6 +98,11 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
       appBar: AppBar(
         title: Text(context.tr('Дневник намазов')),
         actions: [
+          IconButton(
+            tooltip: context.tr('Восполнение намазов'),
+            icon: Icon(Icons.history_edu, color: accent),
+            onPressed: busy ? null : () => openQada(context),
+          ),
           IconButton(
             tooltip: context.tr('Статистика'),
             icon: Icon(Icons.bar_chart, color: accent),

@@ -7,6 +7,7 @@ import '../../application/reminder_coordinator.dart';
 import '../../application/reminder_preferences.dart';
 import '../../domain/prayer_schedule.dart';
 import '../../domain/prayer_sound.dart';
+import '../settings/city_picker_screen.dart';
 import '../../app/theme.dart';
 import '../../shared/islamic_ornaments.dart';
 
@@ -19,7 +20,7 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int step = 0;
-  late int city;
+  late City city;
   late bool hanafi, light;
   bool notifications = false;
   bool exact = false;
@@ -31,7 +32,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   void initState() {
     super.initState();
     final settings = ref.read(settingsProvider);
-    city = settings.cityIndex;
+    city = settings.city;
     hanafi = settings.hanafi;
     light = settings.light;
   }
@@ -194,23 +195,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         children: [
                           ListTile(
                             title: Text(context.tr('Город')),
-                            trailing: DropdownButton<int>(
-                              value: city,
-                              underline: const SizedBox.shrink(),
-                              items: [
-                                for (var i = 0; i < City.all.length; i++)
-                                  DropdownMenuItem(
-                                    value: i,
-                                    child: Text(context.tr(City.all[i].name)),
-                                  ),
-                              ],
-                              onChanged:
-                                  busy
-                                      ? null
-                                      : (v) {
-                                        if (v != null) setState(() => city = v);
-                                      },
-                            ),
+                            subtitle: Text(context.tr(city.name)),
+                            trailing: const Icon(Icons.chevron_right),
+                            enabled: !busy,
+                            onTap: () async {
+                              final picked = await CityPickerScreen.open(
+                                context,
+                                city,
+                              );
+                              if (picked != null && mounted) {
+                                setState(() => city = picked);
+                              }
+                            },
                           ),
                           const Divider(height: 1, indent: 16, endIndent: 16),
                           SwitchListTile(

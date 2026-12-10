@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import '../application/locale.dart';
 import '../l10n/mihrab_strings.dart';
 import '../application/reminder_coordinator.dart';
 import '../application/schedule.dart';
+import '../application/schedule_sync.dart';
 import '../application/widget_sync.dart';
 import '../application/hijri_settings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,6 +74,9 @@ class _AppShellState extends ConsumerState<AppShell>
   }
 
   Future<void> refreshReminders() async {
+    // Fetches the official DUMK timetable when missing or stale; on success
+    // it replans reminders and widgets itself.
+    unawaited(ref.read(dumkSyncProvider.notifier).ensureFresh());
     await ref.read(widgetSyncProvider).refresh();
     if (!mounted) return;
     try {

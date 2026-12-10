@@ -65,6 +65,14 @@ class _PwaSettingsCardState extends State<PwaSettingsCard> {
     ));
   }
 
+  void applyUpdate() {
+    // Reloads the page into the new release when a worker is waiting.
+    if (applyPwaUpdate()) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(context.tr('Доступно обновление. Закройте все окна MIHRAB и откройте приложение снова.')),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
@@ -84,14 +92,19 @@ class _PwaSettingsCardState extends State<PwaSettingsCard> {
           onTap: status['installed'] == true ? null : install,
         ),
         const Divider(height: 1),
-        ListTile(
-          leading: Icon(Icons.system_update, color: accent),
-          title: Text(context.tr('Проверить обновления')),
-          subtitle: status['updateAvailable'] == true
-              ? Text(context.tr('Доступно обновление. Закройте все окна MIHRAB и откройте приложение снова.'))
-              : null,
-          onTap: busy ? null : check,
-        ),
+        if (status['updateAvailable'] == true)
+          ListTile(
+            leading: Icon(Icons.system_update, color: accent),
+            title: Text(context.tr('Обновить сейчас')),
+            subtitle: Text(context.tr('Доступна новая версия. Приложение перезапустится.')),
+            onTap: applyUpdate,
+          )
+        else
+          ListTile(
+            leading: Icon(Icons.system_update, color: accent),
+            title: Text(context.tr('Проверить обновления')),
+            onTap: busy ? null : check,
+          ),
       ]),
     );
   }

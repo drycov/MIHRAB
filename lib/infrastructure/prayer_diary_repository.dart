@@ -51,5 +51,36 @@ class PrayerDiaryRepository {
       }
     });
   }
+  /// Prayers marked «Пропущен» on or after [since], per prayer.
+  Future<Map<PrayerKind, int>> missedSince(DateTime since) async {
+    final db = await _db();
+    final rows = await db.rawQuery(
+      "SELECT prayer_kind, COUNT(*) AS n FROM prayer_diary "
+      "WHERE status = 'missed' AND prayer_date >= ? GROUP BY prayer_kind",
+      [diaryDate(since)],
+    );
+    return Map.unmodifiable({
+      for (final row in rows)
+        PrayerKind.values.byName(row['prayer_kind'] as String):
+            (row['n'] as num).toInt(),
+    });
+  }
+
+  /// Date of the oldest «Пропущен» entry of [kind] on or after [since].
+  Future<DateTime?> oldestMissed(PrayerKind kind, DateTime since) async {
+    final db = await _db();
+    final rows = await db.query(
+      'prayer_diary',
+      columns: ['prayer_date'],
+      where: "prayer_kind = ? AND status = 'missed' AND prayer_date >= ?",
+      whereArgs: [kind.name, diaryDate(since)],
+      orderBy: 'prayer_date ASC',
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    final date = DateTime.parse(rows.first['prayer_date'] as String);
+    return DateTime.utc(date.year, date.month, date.day);
+  }
+
   Future<void> close()async{final opening=_opening;if(opening!=null)await (await opening).close();}
 }

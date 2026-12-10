@@ -9,7 +9,7 @@ import '../../application/settings.dart';
 import '../../domain/qibla.dart';
 import '../../app/theme.dart';
 import '../../shared/islamic_ornaments.dart';
-import '../../infrastructure/web_bridge.dart';
+import '../../infrastructure/device_location.dart';
 
 class QiblaScreen extends ConsumerStatefulWidget {
   const QiblaScreen({super.key});
@@ -28,60 +28,31 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
       error = null;
     });
     try {
-      if (kIsWeb) {
-        // Prefer browser geolocation through PWA bridge (clear errors / HTTPS).
-        try {
-          final pos = await WebBridge.getPosition();
-          if (mounted) {
-            setState(() {
-              position = Position(
-                longitude: pos.lng,
-                latitude: pos.lat,
-                timestamp: DateTime.now(),
-                accuracy: pos.accuracy,
-                altitude: 0,
-                altitudeAccuracy: 0,
-                heading: 0,
-                headingAccuracy: 0,
-                speed: 0,
-                speedAccuracy: 0,
-              );
-            });
-          }
-          return;
-        } catch (e) {
-          // Fall through to Geolocator if bridge missing.
-          if (e is String) {
-            throw StateError(e);
-          }
-        }
+      final pos = await currentDeviceLocation();
+      if (mounted) {
+        setState(() {
+          position = Position(
+            longitude: pos.longitude,
+            latitude: pos.latitude,
+            timestamp: DateTime.now(),
+            accuracy: pos.accuracy,
+            altitude: 0,
+            altitudeAccuracy: 0,
+            heading: 0,
+            headingAccuracy: 0,
+            speed: 0,
+            speedAccuracy: 0,
+          );
+        });
       }
-
-      if (!await Geolocator.isLocationServiceEnabled()) {
-        throw StateError('Включите геолокацию');
-      }
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        throw StateError('Разрешите геолокацию в настройках');
-      }
-      final result = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.medium,
-          timeLimit: Duration(seconds: 20),
-        ),
-      );
-      if (mounted) setState(() => position = result);
     } catch (e) {
       if (mounted) {
         setState(
-          () => error =
-              e is StateError
-                  ? e.message.toString()
-                  : 'Не удалось определить местоположение',
+          () =>
+              error =
+                  e is StateError
+                      ? e.message.toString()
+                      : 'Не удалось определить местоположение',
         );
       }
     } finally {
@@ -166,8 +137,8 @@ class _QiblaScreenState extends ConsumerState<QiblaScreen> {
               ),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: dark ? MihrabTokens.goldSoft : MihrabTokens.muted,
-                  ),
+                color: dark ? MihrabTokens.goldSoft : MihrabTokens.muted,
+              ),
             ),
           ),
         if (error != null)

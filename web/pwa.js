@@ -26,12 +26,15 @@
       }
     } catch (_) {}
     if ('Notification' in window && Notification.permission === 'granted') {
-      new Notification(title, {
-        body,
-        tag: tag || 'mihrab',
-        icon: 'icons/Icon-192.png',
-      });
-      return true;
+      try {
+        // Android Chrome forbids the constructor ("Illegal constructor").
+        new Notification(title, {
+          body,
+          tag: tag || 'mihrab',
+          icon: 'icons/Icon-192.png',
+        });
+        return true;
+      } catch (_) {}
     }
     return false;
   };
@@ -68,6 +71,20 @@
       } catch (_) {
         return false;
       }
+    },
+
+    /** Activate a waiting service worker and reload into the new release. */
+    applyUpdate: () => {
+      const waiting = registration?.waiting;
+      if (!waiting) return false;
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (reloaded) return;
+        reloaded = true;
+        location.reload();
+      });
+      waiting.postMessage({ type: 'SKIP_WAITING' });
+      return true;
     },
 
     checkUpdate: async () => {
@@ -209,6 +226,14 @@
           });
         }
         registration.update().catch(() => {});
+        // Long-lived standalone windows: look for a new release periodically
+        // and when the app returns to the foreground.
+        setInterval(() => registration?.update().catch(() => {}), 60 * 60 * 1000);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            registration?.update().catch(() => {});
+          }
+        });
       } catch (error) {
         console.warn('MIHRAB SW unavailable', error);
       }

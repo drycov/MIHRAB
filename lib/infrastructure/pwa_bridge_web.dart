@@ -5,6 +5,8 @@ import 'dart:js_interop';
 external JSString _status();
 @JS('mihrabPwa.install')
 external JSPromise<JSBoolean> _install();
+@JS('mihrabPwa.applyUpdate')
+external JSBoolean _applyUpdate();
 @JS('mihrabPwa.checkUpdate')
 external JSPromise<JSBoolean> _checkUpdate();
 
@@ -27,6 +29,15 @@ Future<bool> installPwa() async {
 Future<bool> checkPwaUpdate() async {
   try {
     return (await _checkUpdate().toDart).toDart;
+  } catch (_) {
+    return false;
+  }
+}
+
+/// Activates the waiting service worker; the page reloads into the new release.
+bool applyPwaUpdate() {
+  try {
+    return _applyUpdate().toDart;
   } catch (_) {
     return false;
   }

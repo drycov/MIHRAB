@@ -12,6 +12,7 @@ import '../../app/theme.dart';
 import '../../shared/islamic_ornaments.dart';
 import '../../shared/format.dart';
 import '../diary/diary_screen.dart';
+import '../dua/dua_screen.dart';
 
 class PrayersScreen extends ConsumerStatefulWidget {
   const PrayersScreen({super.key});
@@ -66,6 +67,27 @@ class _PrayersScreenState extends ConsumerState<PrayersScreen> {
           onTap:
               () => Navigator.of(context).push(
                 MaterialPageRoute<void>(builder: (_) => const DiaryScreen()),
+              ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.school_outlined),
+          title: Text(context.tr('Как совершать намаз')),
+          trailing: const Icon(Icons.chevron_right),
+          onTap:
+              () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder:
+                      (_) => const DuaScreen(initialTab: PracticeTab.guide),
+                ),
+              ),
+        ),
+        ListTile(
+          leading: const Icon(Icons.auto_stories_outlined),
+          title: Text(context.tr('Дуа и азкары')),
+          trailing: const Icon(Icons.chevron_right),
+          onTap:
+              () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const DuaScreen()),
               ),
         ),
         const SizedBox(height: 24),

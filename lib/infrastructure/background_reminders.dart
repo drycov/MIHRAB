@@ -5,6 +5,7 @@ import 'package:timezone/data/latest.dart' as tz;
 import 'package:workmanager/workmanager.dart';
 import '../application/reminder_preferences.dart';
 import '../domain/prayer_schedule.dart';
+import 'city_preferences.dart';
 import '../domain/reminders.dart';
 import '../domain/ramadan_reminders.dart';
 import '../application/ramadan_reminder_preferences.dart';
@@ -26,10 +27,7 @@ void reminderDispatcher() {
         await prefs.reload();
         final config = ReminderPreferences.read(prefs);
         final ramadan = RamadanReminderPreferences.read(prefs);
-        final city =
-            City.all[(prefs.getInt('city') ?? 0)
-                .clamp(0, City.all.length - 1)
-                .toInt()];
+        final city = CityPreferences.read(prefs);
         final plan = ReminderPlanner.plan(
           city,
           DateTime.now(),

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'pwa_settings_card.dart';
+import 'dumk_schedule_tiles.dart';
+import 'city_picker_screen.dart';
 import 'web_push_screen.dart';
 import '../../application/locale.dart';
 import '../../l10n/mihrab_strings.dart';
@@ -9,7 +11,6 @@ import 'adhan_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../application/settings.dart';
-import '../../domain/prayer_schedule.dart';
 import '../../app/theme.dart';
 import '../../shared/islamic_ornaments.dart';
 
@@ -80,21 +81,33 @@ class SettingsScreen extends ConsumerWidget {
         card([
           ListTile(
             title: Text(context.tr('Город')),
-            subtitle: Text(context.tr(settings.city.name)),
-            trailing: DropdownButton<int>(
-              value: settings.cityIndex,
-              underline: const SizedBox.shrink(),
-              items: [
-                for (var i = 0; i < City.all.length; i++)
-                  DropdownMenuItem(
-                    value: i,
-                    child: Text(context.tr(City.all[i].name)),
-                  ),
-              ],
-              onChanged: (v) {
-                if (v != null) controller.city(v);
-              },
+            subtitle: Text(
+              [
+                context.tr(settings.city.name),
+                if (settings.city.region != null) settings.city.region!,
+              ].join(' · '),
             ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              final picked = await CityPickerScreen.open(
+                context,
+                settings.city,
+              );
+              if (picked == null || picked == settings.city) return;
+              try {
+                await controller.city(picked);
+              } catch (_) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        context.tr('Не удалось сохранить настройку'),
+                      ),
+                    ),
+                  );
+                }
+              }
+            },
           ),
           const Divider(height: 1, indent: 16, endIndent: 16),
           SwitchListTile(
@@ -104,10 +117,7 @@ class SettingsScreen extends ConsumerWidget {
             onChanged: controller.hanafi,
           ),
           const Divider(height: 1, indent: 16, endIndent: 16),
-          ListTile(
-            title: Text(context.tr('Метод расчёта')),
-            subtitle: Text('Muslim World League (MWL)'),
-          ),
+          const DumkScheduleTiles(),
         ]),
         sectionTitle(context.tr('Оформление')),
         card([
@@ -172,7 +182,19 @@ class SettingsScreen extends ConsumerWidget {
         if (kIsWeb) ...[
           sectionTitle('PWA'),
           const PwaSettingsCard(),
-          card([ListTile(title: const Text('Web Push'), leading: const Icon(Icons.notifications_outlined), trailing: const Icon(Icons.chevron_right), onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WebPushScreen())))]),
+          card([
+            ListTile(
+              title: const Text('Web Push'),
+              leading: const Icon(Icons.notifications_outlined),
+              trailing: const Icon(Icons.chevron_right),
+              onTap:
+                  () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const WebPushScreen(),
+                    ),
+                  ),
+            ),
+          ]),
         ],
         const SizedBox(height: 24),
         Text(

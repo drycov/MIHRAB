@@ -17,7 +17,7 @@ subprocess.run([sys.executable, str(Path(__file__).with_name('generate_web_icons
 # Only deploy artifacts, not remote Quran/audio API responses or user data.
 paths = sorted(p for p in root.rglob("*") if p.is_file()
                and p.name not in {"mihrab-sw.js", "flutter_service_worker.js"}
-               and p.suffix not in {".map"})
+               and p.suffix not in {".map", ".symbols"})
 digest = hashlib.sha256()
 for p in paths:
     digest.update(p.relative_to(root).as_posix().encode())
@@ -57,6 +57,10 @@ self.addEventListener('activate', event => {
     }
     await self.clients.claim();
   })());
+});
+self.addEventListener('message', event => {
+  // Sent by pwa.js when the user taps "Update now" in Settings.
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
 });
 self.addEventListener('push', event => {
   event.waitUntil((async () => {
