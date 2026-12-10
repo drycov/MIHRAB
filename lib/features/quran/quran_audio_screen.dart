@@ -112,11 +112,13 @@ class _QuranAudioScreenState extends ConsumerState<QuranAudioScreen>
           bytes != null && !kIsWeb
               ? BytesSource(bytes)
               : UrlSource(
-                (await repository.resolve(
-                  widget.surah.number,
-                  verse,
-                  reciter,
-                )).toString(),
+                repository.playbackUri(
+                  await repository.resolve(
+                    widget.surah.number,
+                    verse,
+                    reciter,
+                  ),
+                ).toString(),
               );
       if (!mounted || !active || generation != token) return;
       await player.play(source);
