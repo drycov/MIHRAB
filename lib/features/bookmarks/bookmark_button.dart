@@ -18,10 +18,11 @@ class BookmarkButton extends ConsumerWidget {
         try {
           await ref.read(bookmarksProvider.notifier).toggle(bookmark);
         } catch (_) {
-          if (context.mounted)
+          if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Не удалось сохранить закладку')),
             );
+          }
         }
       },
     );

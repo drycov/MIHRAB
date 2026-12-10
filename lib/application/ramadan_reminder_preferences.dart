@@ -8,8 +8,9 @@ abstract final class RamadanReminderPreferences {
     final raw = prefs.getString(key);
     if (raw == null) return const RamadanReminderSettings();
     final data = jsonDecode(raw);
-    if (data is! Map<String, dynamic>)
+    if (data is! Map<String, dynamic>) {
       throw const FormatException('Invalid Ramadan reminder settings');
+    }
     return RamadanReminderSettings(
       suhoor: data['suhoor'] == true,
       iftar: data['iftar'] == true,

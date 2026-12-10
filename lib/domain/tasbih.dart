@@ -21,8 +21,9 @@ class TasbihSession {
   };
   factory TasbihSession.fromJson(Map<String, dynamic> j) {
     final target = j['target'] as int;
-    if (target < 1 || target > 9999)
+    if (target < 1 || target > 9999) {
       throw const FormatException('Invalid target');
+    }
     return TasbihSession(
       Dhikr.values.byName(j['dhikr'] as String),
       target,
@@ -99,8 +100,9 @@ class TasbihState {
   };
   factory TasbihState.fromJson(Map<String, dynamic> j) {
     final target = j['target'] as int, count = j['count'] as int;
-    if (target < 1 || target > 9999 || count < 0 || count > target)
+    if (target < 1 || target > 9999 || count < 0 || count > target) {
       throw const FormatException('Invalid counter');
+    }
     return TasbihState(
       dhikr: Dhikr.values.byName(j['dhikr'] as String),
       target: target,

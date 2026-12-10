@@ -37,8 +37,9 @@ abstract final class HijriCalendar {
       ((59 * (month - 1) + 1) ~/ 2);
 
   static HijriDate fromGregorian(DateTime date, {int adjustment = 0}) {
-    if (adjustment < -2 || adjustment > 2)
+    if (adjustment < -2 || adjustment > 2) {
       throw RangeError.range(adjustment, -2, 2);
+    }
     final civil = DateTime.utc(date.year, date.month, date.day);
     final jd =
         2440588 + civil.difference(DateTime.utc(1970)).inDays + adjustment;

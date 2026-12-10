@@ -27,22 +27,26 @@ class Bookmark {
     final reference = j['reference'] as String;
     final title = j['title'] as String;
     final collection = j['collection'] as String? ?? '';
-    if (title.trim().isEmpty || title.length > 200 || collection.length > 60)
+    if (title.trim().isEmpty || title.length > 200 || collection.length > 60) {
       throw const FormatException('Invalid bookmark');
+    }
     if (kind == BookmarkKind.dua) {
-      if (!RegExp(r'^[a-z0-9-]{1,80}$').hasMatch(reference))
+      if (!RegExp(r'^[a-z0-9-]{1,80}$').hasMatch(reference)) {
         throw const FormatException('Invalid dua');
+      }
     } else {
       final parts = reference.split(':');
       final surah = int.tryParse(parts.first) ?? 0;
       if (surah < 1 ||
           surah > 114 ||
-          parts.length != (kind == BookmarkKind.ayah ? 2 : 1))
+          parts.length != (kind == BookmarkKind.ayah ? 2 : 1)) {
         throw const FormatException('Invalid surah');
+      }
       if (kind == BookmarkKind.ayah) {
         final verse = int.tryParse(parts.last) ?? 0;
-        if (verse < 1 || verse > 286)
+        if (verse < 1 || verse > 286) {
           throw const FormatException('Invalid ayah');
+        }
       }
     }
     return Bookmark(
@@ -70,8 +74,9 @@ class BookmarkLibrary {
     if (value == '__all__' ||
         value.isEmpty ||
         value.length > 60 ||
-        collections.any((c) => c.toLowerCase() == value.toLowerCase()))
+        collections.any((c) => c.toLowerCase() == value.toLowerCase())) {
       throw const FormatException('Invalid or duplicate collection');
+    }
     return BookmarkLibrary(
       items: items,
       collections: List.unmodifiable([...collections, value]),
@@ -79,8 +84,9 @@ class BookmarkLibrary {
   }
 
   BookmarkLibrary move(String id, String collection) {
-    if (collection.isNotEmpty && !collections.contains(collection))
+    if (collection.isNotEmpty && !collections.contains(collection)) {
       throw const FormatException('Unknown collection');
+    }
     return BookmarkLibrary(
       collections: collections,
       items: List.unmodifiable(
@@ -103,8 +109,9 @@ class BookmarkLibrary {
     final collections = List<String>.from(j['collections'] as List);
     if (collections.any((c) => c.trim().isEmpty || c.length > 60) ||
         collections.map((c) => c.toLowerCase()).toSet().length !=
-            collections.length)
+            collections.length) {
       throw const FormatException('Invalid collections');
+    }
     final items =
         (j['items'] as List)
             .map((v) => Bookmark.fromJson(Map<String, dynamic>.from(v as Map)))
@@ -112,8 +119,9 @@ class BookmarkLibrary {
     if (items.map((b) => b.id).toSet().length != items.length ||
         items.any(
           (b) => b.collection.isNotEmpty && !collections.contains(b.collection),
-        ))
+        )) {
       throw const FormatException('Invalid bookmarks');
+    }
     return BookmarkLibrary(
       items: List.unmodifiable(items),
       collections: List.unmodifiable(collections),

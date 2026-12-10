@@ -64,12 +64,13 @@ class SettingsScreen extends ConsumerWidget {
                       .read(localeProvider.notifier)
                       .change(value == 'system' ? null : value);
                 } catch (_) {
-                  if (context.mounted)
+                  if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(context.tr('Не удалось сохранить язык')),
                       ),
                     );
+                  }
                 }
               },
             ),

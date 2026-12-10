@@ -36,8 +36,9 @@ abstract final class RamadanReminderPlanner {
     final result = <PrayerReminder>[];
     for (var i = 0; i < 6; i++) {
       final date = DateTime(local.year, local.month, local.day + i);
-      if (HijriCalendar.fromGregorian(date, adjustment: adjustment).month != 9)
+      if (HijriCalendar.fromGregorian(date, adjustment: adjustment).month != 9) {
         continue;
+      }
       final slots = repository.getDay(city, date, hanafi: hanafi).slots;
       final day =
           DateTime.utc(

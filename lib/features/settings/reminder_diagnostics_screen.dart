@@ -127,12 +127,13 @@ class _ReminderDiagnosticsScreenState
         });
       }
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(
           () =>
               error =
                   'Не удалось выполнить операцию. Проверьте разрешения и повторите попытку.',
         );
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -167,8 +168,9 @@ class _ReminderDiagnosticsScreenState
     action: () async {
       final service = ref.read(notificationsProvider);
       final coordinator = ref.read(reminderCoordinatorProvider);
-      if (!await service.requestExactPermission())
+      if (!await service.requestExactPermission()) {
         return 'Точный режим недоступен. Используется приблизительный.';
+      }
       return coordinator.refresh();
     },
   );

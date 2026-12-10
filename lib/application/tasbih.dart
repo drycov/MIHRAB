@@ -25,8 +25,9 @@ class TasbihController extends Notifier<TasbihState> {
       if (identical(next, state)) return;
       if (!await ref
           .read(preferencesProvider)
-          .setString(key, jsonEncode(next.toJson())))
+          .setString(key, jsonEncode(next.toJson()))) {
         throw StateError('Не удалось сохранить тасбих');
+      }
       state = next;
     });
     _tail = task.then<void>((_) {}, onError: (Object e, StackTrace s) {});

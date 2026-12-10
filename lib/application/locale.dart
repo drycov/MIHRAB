@@ -16,8 +16,9 @@ class LocaleController extends Notifier<Locale?> {
   }
 
   Future<void> change(String? code) async {
-    if (code != null && !codes.contains(code))
+    if (code != null && !codes.contains(code)) {
       throw ArgumentError('Unsupported locale');
+    }
     final prefs = ref.read(preferencesProvider);
     final ok =
         code == null

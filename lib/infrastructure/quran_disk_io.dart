@@ -19,8 +19,9 @@ class QuranDisk {
   }
 
   static String _name(String key) {
-    if (!RegExp(r'^[a-z.]+:[0-9]{1,3}:[0-9]{1,3}$').hasMatch(key))
+    if (!RegExp(r'^[a-z.]+:[0-9]{1,3}:[0-9]{1,3}$').hasMatch(key)) {
       throw const FormatException('Invalid audio key');
+    }
     return '${key.replaceAll(':', '_')}.mp3';
   }
 
@@ -36,8 +37,9 @@ class QuranDisk {
     final root = await _root();
     final f = File('${root.path}/${_name(key)}');
     if (await FileSystemEntity.type(f.path, followLinks: false) !=
-        FileSystemEntityType.file)
+        FileSystemEntityType.file) {
       return null;
+    }
     final length = await f.length();
     if (length <= 0 || length > maxTrack) return null;
     return f.readAsBytes();
@@ -46,20 +48,23 @@ class QuranDisk {
     final root = await _root();
     final f = File('${root.path}/${_name(key)}');
     if (await FileSystemEntity.type(f.path, followLinks: false) !=
-        FileSystemEntityType.file)
+        FileSystemEntityType.file) {
       return false;
+    }
     final n = await f.length();
     return n > 0 && n <= maxTrack;
   });
   static Future<int> size() => _serial(() async => _size(await _root()));
   static Future<void> write(String key, Uint8List bytes) => _serial(() async {
-    if (bytes.isEmpty || bytes.length > maxTrack)
+    if (bytes.isEmpty || bytes.length > maxTrack) {
       throw const FormatException('Invalid audio size');
+    }
     final root = await _root();
     final f = File('${root.path}/${_name(key)}');
     final old = await f.exists() ? await f.length() : 0;
-    if (await _size(root) - old + bytes.length > limit)
+    if (await _size(root) - old + bytes.length > limit) {
       throw StateError('Audio quota exceeded');
+    }
     final temp = File('${f.path}.tmp');
     try {
       await temp.writeAsBytes(bytes, flush: true);
@@ -71,8 +76,9 @@ class QuranDisk {
   static Future<void> clear() => _serial(() async {
     final root = await _root();
     await for (final f in root.list(followLinks: false)) {
-      if (f is File && (f.path.endsWith('.mp3') || f.path.endsWith('.tmp')))
+      if (f is File && (f.path.endsWith('.mp3') || f.path.endsWith('.tmp'))) {
         await f.delete();
+      }
     }
   });
 }

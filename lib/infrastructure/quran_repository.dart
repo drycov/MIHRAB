@@ -26,14 +26,16 @@ class QuranRepository {
           .get(Uri.https('api.alquran.cloud', '/v1/$path'))
           .timeout(const Duration(seconds: 25));
       if (response.statusCode != 200 ||
-          response.bodyBytes.length > 4 * 1024 * 1024)
+          response.bodyBytes.length > 4 * 1024 * 1024) {
         throw StateError('Quran API unavailable');
+      }
       final envelope = jsonDecode(utf8.decode(response.bodyBytes)) as Map;
       if (envelope['code'] != 200) throw StateError('Quran API error');
       final data = envelope['data'];
       final result = decode(data);
-      if (!await prefs.setString(key, jsonEncode(data)))
+      if (!await prefs.setString(key, jsonEncode(data))) {
         throw StateError('Cache write failed');
+      }
       return result;
     } catch (_) {
       if (cached != null) return decode(jsonDecode(cached));
@@ -67,8 +69,9 @@ class QuranRepository {
 
   Future<void> removeTranslation(QuranTranslation translation) async {
     for (var n = 1; n <= 114; n++) {
-      if (!await prefs.remove('quran_v1_${n}_${translation.id}'))
+      if (!await prefs.remove('quran_v1_${n}_${translation.id}')) {
         throw StateError('Cache removal failed');
+      }
     }
   }
 

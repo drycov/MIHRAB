@@ -18,8 +18,9 @@ class ReminderLock {
   }
 
   static Future<T> run<T>(Future<T> Function() action) async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android)
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
       return action();
+    }
     final db = await (_database ??= _open());
     return db.transaction((txn) async {
       await txn.rawInsert('INSERT OR IGNORE INTO scheduler_lock VALUES (1, 0)');

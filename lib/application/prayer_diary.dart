@@ -18,8 +18,9 @@ final prayerStatisticsProvider = FutureProvider.autoDispose.family<
   PrayerStatistics,
   StatisticsPeriod
 >((ref, period) async {
-  if (period.length < 1 || period.length > 366)
+  if (period.length < 1 || period.length > 366) {
     throw RangeError.range(period.length, 1, 366);
+  }
   final end = DateTime.utc(period.end.year, period.end.month, period.end.day);
   final start = end.subtract(Duration(days: period.length - 1));
   final records = await ref.watch(diaryRepositoryProvider).range(start, end);

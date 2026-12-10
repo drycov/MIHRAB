@@ -43,7 +43,7 @@ class ReminderStrings {
           : prayer(item.kind);
   String body(PrayerReminder item) {
     final n = item.minutesBefore;
-    if (!item.ramadan)
+    if (!item.ramadan) {
       return n == 0
           ? prayerStart
           : _pick(
@@ -52,7 +52,8 @@ class ReminderStrings {
             'بقي على الصلاة $n د',
             'Prayer in $n min',
           );
-    if (item.kind == PrayerKind.fajr)
+    }
+    if (item.kind == PrayerKind.fajr) {
       return n == 0
           ? _pick(
             'Время окончания сухура',
@@ -66,6 +67,7 @@ class ReminderStrings {
             'بقي على انتهاء السحور $n د',
             'Suhoor ends in $n min',
           );
+    }
     return n == 0
         ? _pick(
           'Время ифтара',

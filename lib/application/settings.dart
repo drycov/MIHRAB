@@ -39,14 +39,16 @@ class SettingsController extends Notifier<Settings> {
 
   Future<void> city(int value) async {
     if (value < 0 || value >= City.all.length) return;
-    if (!await ref.read(preferencesProvider).setInt('city', value))
+    if (!await ref.read(preferencesProvider).setInt('city', value)) {
       throw StateError('City save failed');
+    }
     state = state.copyWith(cityIndex: value);
   }
 
   Future<void> hanafi(bool value) async {
-    if (!await ref.read(preferencesProvider).setBool('hanafi', value))
+    if (!await ref.read(preferencesProvider).setBool('hanafi', value)) {
       throw StateError('Madhab save failed');
+    }
     state = state.copyWith(hanafi: value);
   }
 

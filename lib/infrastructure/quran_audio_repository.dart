@@ -19,8 +19,9 @@ class QuranAudioRepository {
   }
 
   Future<Uri> resolve(int surah, int verse, QuranReciter reciter) async {
-    if (surah < 1 || surah > 114 || verse < 1 || verse > 286)
+    if (surah < 1 || surah > 114 || verse < 1 || verse > 286) {
       throw RangeError('Invalid verse');
+    }
     final response = await _client
         .get(
           Uri.https(
@@ -29,8 +30,9 @@ class QuranAudioRepository {
           ),
         )
         .timeout(const Duration(seconds: 20));
-    if (response.statusCode != 200 || response.bodyBytes.length > 1024 * 1024)
+    if (response.statusCode != 200 || response.bodyBytes.length > 1024 * 1024) {
       throw StateError('Audio API unavailable');
+    }
     final envelope = jsonDecode(utf8.decode(response.bodyBytes)) as Map;
     if (envelope['code'] != 200) throw StateError('Audio API error');
     return QuranAudioCodec.decode(
@@ -70,8 +72,9 @@ class QuranAudioRepository {
     await for (final chunk in response.stream.timeout(
       const Duration(seconds: 20),
     )) {
-      if (builder.length + chunk.length > maxBytes)
+      if (builder.length + chunk.length > maxBytes) {
         throw StateError('Audio exceeds cache limit');
+      }
       builder.add(chunk);
     }
     final bytes = builder.takeBytes();

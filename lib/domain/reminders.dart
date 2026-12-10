@@ -31,8 +31,9 @@ abstract final class ReminderPlanner {
           date.day,
         ).difference(DateTime.utc(2000)).inDays;
     final id = idBase + day * 16 + kind.index * 2 + (early ? 1 : 0);
-    if (id < idBase || id >= idLimit)
+    if (id < idBase || id >= idLimit) {
       throw RangeError('Unsupported reminder date');
+    }
     return id;
   }
 

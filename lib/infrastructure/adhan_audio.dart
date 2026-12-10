@@ -56,8 +56,9 @@ class AdhanAudio {
 
   static const _media = MethodChannel('mihrab/adhan_media');
   Future<void> playNative(AdhanProfile profile) async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android)
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
       throw UnsupportedError('Android only');
+    }
     if (name(profile) == null) throw StateError('Сначала выберите запись');
     await player.stop();
     await _media.invokeMethod<void>('play', {'profile': profile.name});
@@ -65,8 +66,9 @@ class AdhanAudio {
 
   Future<void> stop() async {
     await player.stop();
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       await _media.invokeMethod<void>('stop');
+    }
   }
 
   Future<void> remove(AdhanProfile profile) async {

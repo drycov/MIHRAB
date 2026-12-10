@@ -52,8 +52,9 @@ class LocalScheduleRepository implements ScheduleRepository {
     for (var i = 0; i < expected; i++) {
       final day = DateTime(year, 1, i + 1);
       final row = days[dateKey(day)];
-      if (row is! Map<String, dynamic>)
+      if (row is! Map<String, dynamic>) {
         throw const FormatException('Missing day');
+      }
       OfficialDayCodec.decode(city, day, row);
     }
     final saved = await preferences.setString(

@@ -28,15 +28,17 @@ class DumkClient {
     final response = await client
         .send(request)
         .timeout(const Duration(seconds: 12));
-    if (response.statusCode != 200)
+    if (response.statusCode != 200) {
       throw StateError('DUMK HTTP ${response.statusCode}');
+    }
     final bytes = <int>[];
     await for (final chunk in response.stream.timeout(
       const Duration(seconds: 12),
     )) {
       bytes.addAll(chunk);
-      if (bytes.length > 4 * 1024 * 1024)
+      if (bytes.length > 4 * 1024 * 1024) {
         throw const FormatException('Response too large');
+      }
     }
     return jsonDecode(utf8.decode(bytes));
   }

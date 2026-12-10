@@ -36,8 +36,9 @@ class _RamadanReminderScreenState extends ConsumerState<RamadanReminderScreen> {
       final service = ref.read(notificationsProvider);
       final prefs = ref.read(preferencesProvider);
       final coordinator = ref.read(reminderCoordinatorProvider);
-      if (config.enabled && !await service.requestPermission())
+      if (config.enabled && !await service.requestPermission()) {
         throw StateError('Нет разрешения на уведомления');
+      }
       await ReminderLock.run(() async {
         await prefs.reload();
         await RamadanReminderPreferences.save(prefs, config);

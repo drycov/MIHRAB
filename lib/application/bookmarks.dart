@@ -26,8 +26,9 @@ class BookmarksController extends Notifier<BookmarkLibrary> {
       final next = fn(state);
       if (!await ref
           .read(preferencesProvider)
-          .setString(key, jsonEncode(next.toJson())))
+          .setString(key, jsonEncode(next.toJson()))) {
         throw StateError('Save failed');
+      }
       state = next;
     });
     _tail = task.then<void>((_) {}, onError: (Object e, StackTrace s) {});

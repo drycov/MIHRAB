@@ -79,8 +79,9 @@ class _QuranOfflineScreenState extends ConsumerState<QuranOfflineScreen> {
       if (repo.cachedVerses(surah, selected) == null) {
         throw StateError('Cache incomplete');
       }
-      if (mounted)
+      if (mounted) {
         setState(() => downloaded = catalog.take(surah.number).length);
+      }
     }
     if (mounted) setState(() => status = 'Все 114 сур сохранены.');
   }
