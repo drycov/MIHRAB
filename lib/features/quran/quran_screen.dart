@@ -183,20 +183,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                         IslamicCard(
                           padding: EdgeInsets.zero,
                           child: ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor:
-                                  dark
-                                      ? MihrabTokens.emeraldSoft
-                                      : MihrabTokens.cream,
-                              foregroundColor: accent,
-                              child: Text(
-                                '${s.number}',
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
+                            leading: IslamicStarBadge.number(s.number),
                             title: Text(
                               s.transliteration,
                               style: const TextStyle(

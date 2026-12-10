@@ -280,26 +280,7 @@ class PrayerTile extends StatelessWidget {
             active
                 ? MihrabTokens.gold
                 : (dark ? MihrabTokens.goldSoft : MihrabTokens.emerald),
-        leading: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color:
-                active
-                    ? MihrabTokens.gold.withValues(alpha: 0.15)
-                    : (dark
-                        ? MihrabTokens.background.withValues(alpha: 0.4)
-                        : MihrabTokens.cream),
-            border: Border.all(
-              color:
-                  active
-                      ? MihrabTokens.gold.withValues(alpha: 0.35)
-                      : MihrabTokens.transparent,
-            ),
-          ),
-          child: Icon(_icon, size: 20),
-        ),
+        leading: IslamicStarBadge(icon: _icon, active: active),
         title: Text(
           context.tr(slot.kind.label),
           style: TextStyle(

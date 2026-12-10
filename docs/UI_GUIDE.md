@@ -50,9 +50,16 @@ Always prefer these over one-off containers:
 |--------|------|
 | `IslamicStar` | 8-point geometric star ornament |
 | `IslamicDivider` | Horizontal rule with central star |
-| `IslamicSectionTitle` | Uppercase section label with tracking |
+| `IslamicSectionTitle` | Star + uppercase tracked label + fading gold rule |
 | `IslamicCard` | Standard surface card; `highlighted: true` for emerald hero rows |
-| `MihrabFrame` | Arch-top gradient hero (countdown, Qibla, Ramadan day) |
+| `MihrabFrame` | Mihrab niche hero: pointed arch, girih fill, double gold outline (countdown, Qibla, Ramadan day) |
+| `IslamicStarBadge` | Icon (`IslamicStarBadge(icon:)`) or number (`.number(n)`) inside an 8-point star — leading badge for rows, like ayah markers |
+| `PointedArchBorder` | Lancet-arch `OutlinedBorder`; used by `MihrabFrame` and the selected-tab indicator |
+| `GirihPatternPainter` / `IslamicBackground` | Girih lattice; every page gets it automatically |
+
+**Backgrounds.** Scaffolds are transparent. `MihrabTheme` wraps every page transition in `IslamicBackground` (scaffold colour + girih lattice at ~4.5 % alpha), so new screens get the pattern for free. Don't set an opaque `Scaffold.backgroundColor` or AppBar colour unless a screen really needs it; dialogs and bottom sheets have their own themed surfaces.
+
+**Badges.** Use `IslamicStarBadge` instead of `CircleAvatar` / circular containers for leading icons and numbers.
 
 Import:
 ```dart

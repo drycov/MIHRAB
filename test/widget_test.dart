@@ -42,7 +42,13 @@ void main() {
     expect(CityPreferences.read(preferences), City.all[1]);
     expect(preferences.getInt('city'), 1);
     final reminders = find.text('Уведомления');
-    // Scroll the tile to the top so the bottom navigation cannot cover it.
+    // Build the lazily created tile, then scroll it to the top so the
+    // bottom navigation cannot cover it.
+    await tester.scrollUntilVisible(
+      reminders,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.ensureVisible(reminders);
     await tester.pumpAndSettle();
     await tester.tap(reminders);

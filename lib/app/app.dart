@@ -14,6 +14,7 @@ import '../features/onboarding/onboarding_screen.dart';
 import '../features/prayers/prayers_screen.dart';
 import '../features/settings/settings_screen.dart';
 import 'theme.dart';
+import '../shared/islamic_ornaments.dart';
 import 'web_navigation_insets.dart';
 import '../features/qibla/qibla_screen.dart';
 import '../features/calendar/calendar_screen.dart';
@@ -110,13 +111,22 @@ class _AppShellState extends ConsumerState<AppShell>
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          'MIHRAB',
-          style: TextStyle(
-            letterSpacing: MihrabTokens.letterTitle,
-            fontWeight: FontWeight.w600,
-            color: dark ? MihrabTokens.goldSoft : MihrabTokens.ink,
-          ),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const IslamicStar(size: 12, strokeWidth: 1),
+            const SizedBox(width: 10),
+            Text(
+              'MIHRAB',
+              style: TextStyle(
+                letterSpacing: MihrabTokens.letterTitle,
+                fontWeight: FontWeight.w600,
+                color: dark ? MihrabTokens.goldSoft : MihrabTokens.ink,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const IslamicStar(size: 12, strokeWidth: 1),
+          ],
         ),
         actions: [
           IconButton(

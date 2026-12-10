@@ -27,11 +27,7 @@ class PrayerGuideList extends StatelessWidget {
           IslamicCard(
             padding: EdgeInsets.zero,
             child: ListTile(
-              leading: CircleAvatar(
-                backgroundColor: accent.withValues(alpha: 0.14),
-                foregroundColor: accent,
-                child: Text('${i + 1}'),
-              ),
+              leading: IslamicStarBadge.number(i + 1),
               title: Text(
                 lesson.title,
                 style: const TextStyle(fontWeight: FontWeight.w600),
@@ -88,15 +84,7 @@ class PrayerLessonScreen extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        CircleAvatar(
-                          radius: 14,
-                          backgroundColor: accent.withValues(alpha: 0.14),
-                          foregroundColor: accent,
-                          child: Text(
-                            '${i + 1}',
-                            style: const TextStyle(fontSize: 13),
-                          ),
-                        ),
+                        IslamicStarBadge.number(i + 1, size: 32),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../shared/islamic_ornaments.dart';
 
 abstract final class MihrabTokens {
   // Core palette — deep mosque green, warm gold, parchment
@@ -47,13 +48,32 @@ abstract final class MihrabTheme {
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: scheme.surface,
+      // Scaffolds are transparent: every route paints IslamicBackground
+      // (scaffold colour + girih lattice) through pageTransitionsTheme.
+      scaffoldBackgroundColor: MihrabTokens.transparent,
       dividerColor: scheme.outline.withValues(alpha: 0.35),
     );
 
     return base.copyWith(
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {
+          for (final entry in const PageTransitionsTheme().builders.entries)
+            entry.key: _PatternedPageTransitions(entry.value),
+        },
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: dark ? MihrabTokens.emerald : MihrabTokens.cream,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(MihrabTokens.radius),
+          side: BorderSide(color: MihrabTokens.gold.withValues(alpha: 0.35)),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: dark ? MihrabTokens.emeraldDeep : MihrabTokens.cream,
+      ),
       appBarTheme: AppBarTheme(
-        backgroundColor: scheme.surface,
+        backgroundColor: MihrabTokens.transparent,
+        surfaceTintColor: MihrabTokens.transparent,
         foregroundColor: scheme.onSurface,
         actionsIconTheme: IconThemeData(color: scheme.primary),
         iconTheme: IconThemeData(color: scheme.primary),
@@ -114,6 +134,18 @@ abstract final class MihrabTheme {
             dark
                 ? MihrabTokens.gold.withValues(alpha: 0.18)
                 : MihrabTokens.emerald.withValues(alpha: 0.12),
+        // Small mihrab niche behind the selected tab.
+        indicatorShape: PointedArchBorder(
+          archHeight: 12,
+          bottomRadius: 10,
+          side: BorderSide(
+            color:
+                dark
+                    ? MihrabTokens.gold.withValues(alpha: 0.45)
+                    : MihrabTokens.emerald.withValues(alpha: 0.3),
+            width: 0.8,
+          ),
+        ),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
@@ -170,4 +202,26 @@ abstract final class MihrabTheme {
       ),
     );
   }
+}
+
+/// Wraps the platform page transition so each page carries its own
+/// patterned background (scaffolds themselves are transparent).
+class _PatternedPageTransitions extends PageTransitionsBuilder {
+  const _PatternedPageTransitions(this.inner);
+  final PageTransitionsBuilder inner;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => inner.buildTransitions(
+    route,
+    context,
+    animation,
+    secondaryAnimation,
+    IslamicBackground(child: child),
+  );
 }
